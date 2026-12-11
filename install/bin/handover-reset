@@ -1,0 +1,27 @@
+#!/bin/sh
+# Reset the browser profile: every session, cookie and cached page dies; the password-manager
+# extension asks for its master password again (the vault itself is remote, not here).
+# Bookmarks are KEPT — they are not a security object, and losing them hurts more than it helps.
+# HANDOVER_RESET_FULL=1 drops those too.
+set -e
+BK=/var/lib/handover/bookmarks-backup.json
+systemctl stop handover-browser.service
+
+if [ -f /var/lib/handover/profile/Default/Bookmarks ] && [ "${HANDOVER_RESET_FULL:-0}" != "1" ]; then
+  cp /var/lib/handover/profile/Default/Bookmarks "$BK"
+  KEPT=yes
+else
+  KEPT=no
+fi
+
+rm -rf /var/lib/handover/profile
+/usr/bin/install -d -o browser -g browser -m 700 /var/lib/handover/profile
+
+if [ "$KEPT" = yes ]; then
+  /usr/bin/install -d -o browser -g browser -m 700 /var/lib/handover/profile/Default
+  /usr/bin/install -o browser -g browser -m 600 "$BK" /var/lib/handover/profile/Default/Bookmarks
+fi
+
+systemctl start handover-browser.service
+sleep 3
+echo "profile wiped; bookmarks kept: $KEPT (HANDOVER_RESET_FULL=1 drops them); browser restarted"

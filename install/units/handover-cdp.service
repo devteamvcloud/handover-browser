@@ -1,0 +1,14 @@
+[Unit]
+Description=handover-browser — Chrome DevTools port for the agent (firewall this: one source IP only)
+After=handover-browser.service
+
+[Service]
+Type=simple
+# Chrome 159+ binds DevTools to [::1] only. Relaying to TCP:127.0.0.1 accepts the connection and then
+# answers nothing, which looks exactly like a broken browser. Hence TCP6.
+ExecStart=/usr/bin/socat TCP-LISTEN:9222,bind=0.0.0.0,fork,reuseaddr TCP6:[::1]:9222
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

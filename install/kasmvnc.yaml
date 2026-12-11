@@ -1,0 +1,67 @@
+# KasmVNC server config for the handover browser.
+# The two blocks that matter for this project are `ssl` (without HTTPS there is no navigator.clipboard,
+# so no seamless copy/paste) and `data_loss_prevention.clipboard` (both directions enabled).
+desktop:
+  resolution:
+    width: 1920
+    height: 1080
+  allow_resize: true
+  pixel_depth: 24
+network:
+  protocol: http
+  interface: 0.0.0.0
+  websocket_port: 8443
+  use_ipv4: true
+  use_ipv6: false
+  udp:
+    public_ip: 127.0.0.1
+  ssl:
+    pem_certificate: /etc/kasmvnc/handover-cert.pem
+    pem_key: /etc/kasmvnc/handover-key.pem
+    # Non-negotiable. KasmVNC parses this file with YAML::Tiny, which rejects a trailing # comment
+    # after a value, so remarks get their own line. Without TLS there is no secure context and no
+    # navigator.clipboard, so the clipboard silently stops working.
+    require_ssl: true
+user_session:
+  new_session_disconnects_existing_exclusive_session: false
+  concurrent_connections_prompt: false
+  idle_timeout: never
+runtime_configuration:
+  allow_client_to_override_kasm_server_settings: true
+  allow_override_standard_vnc_server_settings: true
+  allow_override_list:
+    - pointer.enabled
+    - data_loss_prevention.clipboard.server_to_client.enabled
+    - data_loss_prevention.clipboard.client_to_server.enabled
+data_loss_prevention:
+  clipboard:
+    delay_between_operations: none
+    allow_mimetypes:
+      - chromium/x-web-custom-data
+      - text/html
+      - text/plain
+      - image/png
+    server_to_client:
+      enabled: true
+      size: unlimited
+      primary_clipboard_enabled: false
+    client_to_server:
+      enabled: true
+      size: unlimited
+security:
+  brute_force_protection:
+    blacklist_threshold: 5
+    blacklist_timeout: 10
+server:
+  http:
+    httpd_directory: /usr/share/kasmvnc/www
+  advanced:
+    # There is deliberately no kasm_password_file key: this build ignores it, and so does the
+    # -KasmPasswordFile flag. vncserver reads the user file from $HOME/.kasmpasswd for the account the
+    # unit runs as. deploy.sh writes it there. Do not move it.
+    x_authority_file: auto
+  allow_environment_variables_to_override_config_settings: false
+logging:
+  log_writer_name: all
+  log_dest: logfile
+  level: 30

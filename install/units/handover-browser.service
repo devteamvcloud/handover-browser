@@ -1,0 +1,21 @@
+[Unit]
+Description=handover-browser — Google Chrome with a persistent profile
+After=handover-kasmvnc.service
+Requires=handover-kasmvnc.service
+
+[Service]
+Type=simple
+User=browser
+Group=browser
+Environment=HOME=/home/browser
+Environment=DISPLAY=:1
+Environment=XAUTHORITY=/home/browser/.Xauthority
+Environment=XDG_RUNTIME_DIR=/run/handover-browser
+ExecStartPre=+/bin/install -d -o browser -g browser -m 700 /run/handover-browser
+ExecStartPre=+/bin/install -d -o browser -g browser -m 700 /var/lib/handover/profile
+ExecStart=/usr/local/bin/handover-chrome
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

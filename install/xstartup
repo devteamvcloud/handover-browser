@@ -1,0 +1,7 @@
+#!/bin/sh
+# Minimal window manager for the remote desktop.
+# Chrome is NOT started here — it has its own systemd unit, so the browser can be restarted
+# without dropping the screen the human is looking at.
+xsetroot -solid '#1a1a1a' 2>/dev/null
+xrdb /dev/null 2>/dev/null
+exec openbox

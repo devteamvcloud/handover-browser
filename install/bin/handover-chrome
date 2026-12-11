@@ -1,0 +1,21 @@
+#!/bin/sh
+# The one supported way to launch Chrome here.
+# The profile lives on disk, not tmpfs, so logins survive a reboot. Wipe it deliberately
+# with handover-reset rather than letting a restart destroy it.
+exec /usr/bin/google-chrome \
+  --user-data-dir=/var/lib/handover/profile \
+  --remote-debugging-port=9222 \
+  --remote-allow-origins=* \
+  --password-store=basic \
+  --no-first-run \
+  --no-default-browser-check \
+  --disable-dev-shm-usage \
+  --start-maximized \
+  --window-position=0,0 \
+  --window-size=1920,1080 \
+  --restore-last-session \
+  --disable-features=Translate,MediaRouter,OptimizationHints,InterestFeedContentSuggestions \
+  --metrics-recording-only \
+  --no-service-autorun \
+  --disable-sync \
+  "$@"

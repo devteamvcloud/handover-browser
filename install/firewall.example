@@ -1,0 +1,36 @@
+# Firewall for the handover browser, written for the Proxmox host's per-guest file
+# (/etc/pve/firewall/<ctid>.fw). On a plain host, translate the same order into nftables or ufw.
+#
+# The design in one sentence: policy DROP both ways, then name one source address per door.
+# Never a subnet. A new device is a new named line, not a wider rule.
+[OPTIONS]
+enable: 1
+policy_in: DROP
+policy_out: DROP
+log_level_in: nolog
+log_level_out: nolog
+
+[RULES]
+
+# --- inbound: the human's door (KasmVNC web client, HTTPS + login)
+IN ACCEPT -source 203.0.113.20 -p tcp -dport 8443   # your workstation
+
+# --- inbound: the agent's door (Chrome DevTools). One address: the machine running the agent.
+IN ACCEPT -source 203.0.113.30 -p tcp -dport 9222
+
+# Diagnostics, optional — remove if you do not need SSH from one specific host.
+IN ACCEPT -source 203.0.113.30 -p tcp -dport 22
+
+# --- outbound: DNS to your resolver only, and time
+OUT ACCEPT -dest 203.0.113.53 -p udp -dport 53
+OUT ACCEPT -dest 203.0.113.53 -p tcp -dport 53
+OUT ACCEPT -p udp -dport 123
+
+# The LAN is cut BEFORE the internet catch-all, because first match wins.
+# This is the whole point: a browser that logs into anything must not be able to reach your estate.
+OUT DROP -dest 10.0.0.0/8
+OUT DROP -dest 172.16.0.0/12
+OUT DROP -dest 192.168.0.0/16
+
+# Everything else — the internet — is what the guest is for.
+OUT ACCEPT -dest 0.0.0.0/0

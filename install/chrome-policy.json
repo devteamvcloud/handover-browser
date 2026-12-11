@@ -1,0 +1,13 @@
+{
+  "_comment": "Chrome enterprise policy. The forcelist below installs a password manager extension; replace the id with the one you use, or delete the block entirely. The rest turns off password saving, card autofill and sync, because a shared remote browser must not accumulate secrets of its own.",
+  "ExtensionInstallForcelist": [
+    "nngceckbapebfimnlniiiahkandclblb;https://clients2.google.com/service/update2/crx"
+  ],
+  "ExtensionSettings": { "*": { "installation_mode": "allowed" } },
+  "BookmarkBarEnabled": true,
+  "PasswordManagerEnabled": false,
+  "AutofillCreditCardEnabled": false,
+  "BrowserSignin": 0,
+  "DefaultBrowserSettingEnabled": false,
+  "MetricsReportingEnabled": false
+}

@@ -1,0 +1,17 @@
+# credentials and local state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+door-pass.txt
+*.log
+shot-*.png
+
+# editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+__pycache__/
+*.pyc

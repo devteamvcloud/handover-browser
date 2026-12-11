@@ -1,0 +1,31 @@
+#!/bin/sh
+# One screen of truth: are the three units up, are the two doors listening, is there a profile.
+echo "== units =="
+systemctl --no-pager --state=running list-units 'handover*' --no-legend
+echo
+echo "== listeners =="
+ss -ltnp 2>/dev/null | grep -E ':(8443|9222)' || echo "NOTHING LISTENING (8443 human door / 9222 agent door)"
+echo
+echo "== processes =="
+# The X server is /usr/bin/Xvnc on this build (some builds install it as Xkasmvnc). Count either.
+XPID="$(pgrep -c -f '/usr/bin/[X]vnc' 2>/dev/null || echo 0)"
+printf 'chrome: %s   Xvnc: %s\n' "$(pgrep -c -f 'google-chrome' || echo 0)" "${XPID:-0}"
+echo
+echo "== door user =="
+cat /etc/handover-door.conf 2>/dev/null || echo "no /etc/handover-door.conf"
+if [ -r /home/browser/.kasmpasswd ]; then
+  awk -F: 'length($2)>10 {print "  user file: hashed entry for " $1} END{if (NR==0) print "  user file: EMPTY"}' \
+    /home/browser/.kasmpasswd
+else
+  echo "  user file /home/browser/.kasmpasswd missing — the door will refuse every login"
+fi
+echo
+echo "== profile =="
+du -sh /var/lib/handover/profile 2>/dev/null || echo "no profile"
+echo
+echo "== human door, from inside (expect 401 without credentials) =="
+curl -sk -o /dev/null -w 'unauthenticated=%{http_code}\n' https://127.0.0.1:8443/ || true
+echo
+echo "== password-manager extension on disk =="
+ls -d /var/lib/handover/profile/Default/Extensions/nngceckbapebfimnlniiiahkandclblb/* 2>/dev/null \
+  || echo "not installed yet"
